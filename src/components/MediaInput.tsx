@@ -2,7 +2,8 @@ import { useRef } from 'react';
 import { MediaFile } from '../types';
 
 const MAX_FILES = 5;
-const MAX_SIZE_MB = 20;
+const MAX_IMAGE_MB = 20;
+const MAX_VIDEO_MB = 200;
 const IMAGE_ACCEPT = 'image/jpeg,image/png,image/gif,image/webp';
 const VIDEO_ACCEPT = 'video/mp4,video/mov,video/webm';
 
@@ -68,8 +69,9 @@ export default function MediaInput({ files, onChange }: Props) {
         break;
       }
 
-      if (file.size > MAX_SIZE_MB * 1024 * 1024) {
-        alert(`文件 "${file.name}" 超过 ${MAX_SIZE_MB}MB 限制，已跳过`);
+      const maxMB = type === 'image' ? MAX_IMAGE_MB : MAX_VIDEO_MB;
+      if (file.size > maxMB * 1024 * 1024) {
+        alert(`文件 "${file.name}" 超过 ${maxMB}MB 限制，已跳过`);
         continue;
       }
 
