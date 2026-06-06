@@ -66,12 +66,13 @@ export default function App() {
     setResults(newResults);
   }
 
-  async function handleRefreshSingle(angleId: string, itemId: string) {
+  async function handleRefreshSingle(angleId: string, itemId: string, hint?: string) {
     const angle = ANGLES.find((a) => a.id === angleId);
     if (!angle) return;
 
     try {
-      const titlePrompt = buildTitlePrompt(angle, text, 1);
+      const hintText = hint ? `\n额外要求：${hint}` : '';
+      const titlePrompt = buildTitlePrompt(angle, text, 1) + hintText;
       const titlesRaw = await chat(
         '你是一个专业的短视频文案写手，擅长写抓人眼球的标题。只输出一条标题，不要编号。',
         titlePrompt
@@ -79,7 +80,7 @@ export default function App() {
       const newTitle = titlesRaw.split('\n')[0].trim();
       const opener = await chat(
         '你是一个短视频开场白写手，只输出话术内容。',
-        buildOpenerPrompt(newTitle, angle, text)
+        buildOpenerPrompt(newTitle, angle, text) + hintText
       );
 
       setResults((prev) => {

@@ -46,6 +46,12 @@ body { font-family: 'Microsoft YaHei', 'PingFang SC', sans-serif; background: #0
 .result-actions { display: flex; gap: 4px; }
 .result-actions button { background: none; border: none; padding: 4px 8px; cursor: pointer; font-size: 14px; border-radius: 4px; }
 .result-actions button:hover { background: #2a2a2a; }
+.result-hint-row { display: flex; align-items: center; gap: 8px; padding: 8px 14px; border-top: 1px solid #1a1a1a; background: #0d0d0d; }
+.hint-input { flex: 1; padding: 6px 10px; border: 1px solid #333; border-radius: 6px; background: #1a1a1a; color: #e0e0e0; font-size: 12px; }
+.hint-input:focus { outline: none; border-color: #6366f1; }
+.hint-input::placeholder { color: #555; font-size: 11px; }
+.result-hint-row button { background: none; border: none; padding: 4px 8px; cursor: pointer; font-size: 14px; border-radius: 4px; }
+.result-hint-row button:hover { background: #2a2a2a; }
 .result-opener { padding: 0 14px 14px; border-top: 1px solid #2a2a2a; background: #111; }
 .result-opener p { padding: 12px 0; font-size: 14px; color: #bbb; line-height: 1.7; white-space: pre-wrap; }
 .copy-opener-btn { background: #2a2a2a; border: none; color: #aaa; padding: 6px 12px; border-radius: 6px; cursor: pointer; font-size: 12px; }

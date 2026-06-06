@@ -3,7 +3,7 @@ import ResultCard from './ResultCard';
 
 interface Props {
   results: Record<string, ResultItem[]>;
-  onRefresh: (angleId: string, itemId: string) => void;
+  onRefresh: (angleId: string, itemId: string, hint?: string) => void;
 }
 
 export default function ResultGroup({ results, onRefresh }: Props) {
@@ -26,7 +26,7 @@ export default function ResultGroup({ results, onRefresh }: Props) {
               <ResultCard
                 key={item.id}
                 item={item}
-                onRefresh={() => onRefresh(angleId, item.id)}
+                onRefresh={(hint) => onRefresh(angleId, item.id, hint)}
               />
             ))}
           </div>
