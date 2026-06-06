@@ -102,7 +102,7 @@ export default function App() {
     <div className="app">
       <header className="app-header">
         <h1>标题钩子</h1>
-        <button className="settings-btn" onClick={() => setShowSettings(true)}>⚙️</button>
+        <button className="settings-btn" onClick={() => setShowSettings(true)}>设置</button>
       </header>
       <main>
         <TextInput value={text} onChange={setText} />
