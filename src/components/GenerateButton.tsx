@@ -21,7 +21,7 @@ export default function GenerateButton({ text, selectedAngles, count, mediaFiles
 
   async function generate() {
     if (!text.trim() && mediaFiles.length === 0) {
-      setError('请粘贴视频文案或添加图片/视频素材');
+      setError('请粘贴视频文案或上传视频素材');
       return;
     }
     if (selectedAngles.length === 0) { setError('请至少选择一个角度'); return; }

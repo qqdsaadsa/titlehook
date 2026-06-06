@@ -18,6 +18,7 @@ body { font-family: 'Microsoft YaHei', 'PingFang SC', sans-serif; background: #0
 .media-upload-btn:hover { border-color: #6366f1; color: #fff; background: #222; }
 .media-upload-btn:disabled { opacity: 0.3; cursor: not-allowed; }
 .media-limit-hint { color: #f59e0b; font-size: 12px; }
+.media-format-hint { color: #666; font-size: 11px; margin-left: 4px; }
 .media-previews { display: flex; flex-wrap: wrap; gap: 10px; }
 .media-preview { position: relative; width: 100px; border: 1px solid #333; border-radius: 8px; overflow: hidden; background: #111; }
 .media-preview img { width: 100%; height: 60px; object-fit: cover; display: block; }

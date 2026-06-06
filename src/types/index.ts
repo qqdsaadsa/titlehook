@@ -15,7 +15,7 @@ export interface ResultItem {
 export interface MediaFile {
   id: string;
   name: string;
-  type: 'image' | 'video';
+  type: 'video';
   dataUrl: string;
   file: File;
 }

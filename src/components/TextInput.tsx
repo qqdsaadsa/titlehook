@@ -16,7 +16,7 @@ export default function TextInput({ value, onChange, mediaFiles, onMediaChange }
         className="text-input"
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        placeholder="在此粘贴你的视频文案（也可不填，直接用下方图片/视频生成）..."
+        placeholder="在此粘贴你的视频文案（也可不填，直接用下方视频生成）..."
         rows={8}
       />
       <MediaInput files={mediaFiles} onChange={onMediaChange} />
