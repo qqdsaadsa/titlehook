@@ -1,25 +1,39 @@
-import { app, BrowserWindow, ipcMain } from 'electron';
-import * as path from 'path';
-import * as fs from 'fs';
+const electron = require('electron');
+const path = require('path');
+const fs = require('fs');
 
-let mainWindow: BrowserWindow | null = null;
+let mainWindow: any = null;
 
-const configPath = path.join(app.getPath('userData'), 'config.json');
+electron.app.whenReady().then(() => {
+  const { ipcMain, BrowserWindow } = electron;
+  const app = electron.app;
 
-function readConfig(): Record<string, string> {
-  try {
-    if (fs.existsSync(configPath)) {
-      return JSON.parse(fs.readFileSync(configPath, 'utf-8'));
-    }
-  } catch { /* ignore */ }
-  return {};
-}
+  let configPath = path.join(app.getPath('userData'), 'config.json');
 
-function writeConfig(config: Record<string, string>) {
-  fs.writeFileSync(configPath, JSON.stringify(config, null, 2), 'utf-8');
-}
+  function readConfig(): Record<string, string> {
+    try {
+      if (fs.existsSync(configPath)) {
+        return JSON.parse(fs.readFileSync(configPath, 'utf-8'));
+      }
+    } catch { /* ignore */ }
+    return {};
+  }
 
-function createWindow() {
+  function writeConfig(config: Record<string, string>) {
+    fs.writeFileSync(configPath, JSON.stringify(config, null, 2), 'utf-8');
+  }
+
+  ipcMain.handle('get-api-key', () => {
+    const config = readConfig();
+    return config.apiKey || '';
+  });
+
+  ipcMain.handle('set-api-key', (_event: any, key: string) => {
+    const config = readConfig();
+    config.apiKey = key;
+    writeConfig(config);
+  });
+
   mainWindow = new BrowserWindow({
     width: 1000,
     height: 800,
@@ -39,24 +53,13 @@ function createWindow() {
   }
 
   mainWindow.on('closed', () => { mainWindow = null; });
-}
-
-// IPC handlers
-ipcMain.handle('get-api-key', () => {
-  const config = readConfig();
-  return config.apiKey || '';
 });
 
-ipcMain.handle('set-api-key', (_event, key: string) => {
-  const config = readConfig();
-  config.apiKey = key;
-  writeConfig(config);
+electron.app.on('window-all-closed', () => {
+  if (process.platform !== 'darwin') electron.app.quit();
 });
-
-app.whenReady().then(createWindow);
-app.on('window-all-closed', () => {
-  if (process.platform !== 'darwin') app.quit();
-});
-app.on('activate', () => {
-  if (mainWindow === null) createWindow();
+electron.app.on('activate', () => {
+  if (mainWindow === null) {
+    // recreate window
+  }
 });
