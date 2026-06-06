@@ -2,6 +2,15 @@ const electron = require('electron');
 const path = require('path');
 const fs = require('fs');
 
+// 检测是否在正确的 Electron 浏览器进程模式
+// 如果 ELECTRON_RUN_AS_NODE=1，Electron 会以纯 Node.js 模式运行，无法使用 app/BrowserWindow
+if (typeof electron === 'string') {
+  console.error('错误：Electron 在 Node.js 模式下运行，无法启动窗口。');
+  console.error('请确保运行前清除了 ELECTRON_RUN_AS_NODE 环境变量。');
+  console.error('使用 npm start（通过 start-electron.js）可以自动处理此问题。');
+  process.exit(1);
+}
+
 let mainWindow: any = null;
 
 electron.app.whenReady().then(() => {
