@@ -35,7 +35,21 @@ var __importStar = (this && this.__importStar) || (function () {
 Object.defineProperty(exports, "__esModule", { value: true });
 const electron_1 = require("electron");
 const path = __importStar(require("path"));
+const fs = __importStar(require("fs"));
 let mainWindow = null;
+const configPath = path.join(electron_1.app.getPath('userData'), 'config.json');
+function readConfig() {
+    try {
+        if (fs.existsSync(configPath)) {
+            return JSON.parse(fs.readFileSync(configPath, 'utf-8'));
+        }
+    }
+    catch { /* ignore */ }
+    return {};
+}
+function writeConfig(config) {
+    fs.writeFileSync(configPath, JSON.stringify(config, null, 2), 'utf-8');
+}
 function createWindow() {
     mainWindow = new electron_1.BrowserWindow({
         width: 1000,
@@ -56,6 +70,16 @@ function createWindow() {
     }
     mainWindow.on('closed', () => { mainWindow = null; });
 }
+// IPC handlers
+electron_1.ipcMain.handle('get-api-key', () => {
+    const config = readConfig();
+    return config.apiKey || '';
+});
+electron_1.ipcMain.handle('set-api-key', (_event, key) => {
+    const config = readConfig();
+    config.apiKey = key;
+    writeConfig(config);
+});
 electron_1.app.whenReady().then(createWindow);
 electron_1.app.on('window-all-closed', () => {
     if (process.platform !== 'darwin')

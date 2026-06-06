@@ -13,9 +13,16 @@
   "build": {
     "appId": "com.titlehook.app",
     "productName": "标题钩子",
-    "directories": { "output": "release" },
-    "win": { "target": "nsis" },
-    "files": ["dist/**/*", "dist-electron/**/*"]
+    "directories": {
+      "output": "release"
+    },
+    "win": {
+      "target": "nsis"
+    },
+    "files": [
+      "dist/**/*",
+      "dist-electron/**/*"
+    ]
   },
   "keywords": [],
   "author": "",
