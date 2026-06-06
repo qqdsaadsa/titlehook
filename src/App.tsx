@@ -8,7 +8,8 @@ import GlobalRefresh from './components/GlobalRefresh';
 import SettingsPage from './components/SettingsPage';
 import { ResultItem, ANGLES, Angle, MediaFile } from './types';
 import { chat } from './services/deepseek';
-import { buildTitlePrompt, buildOpenerPrompt, buildMediaContext } from './prompts/templates';
+import { analyzeMedia } from './services/mediaAnalyzer';
+import { buildTitlePrompt, buildOpenerPrompt, buildContent, getMediaImages } from './prompts/templates';
 
 export default function App() {
   const [text, setText] = useState('');
@@ -36,13 +37,21 @@ export default function App() {
       : ANGLES.filter((a) => selectedAngles.includes(a.id));
     const perAngleCount = isAllRandom ? 1 : count;
 
-    const { text: mediaText, images } = buildMediaContext(mediaFiles);
+    // Step 1: 分析媒体素材
+    let mediaAnalysis = '';
+    if (mediaFiles.length > 0) {
+      mediaAnalysis = await analyzeMedia(mediaFiles);
+    }
+
+    // Step 2: 拼接最终内容
+    const content = buildContent(text, mediaAnalysis);
+    const images = getMediaImages(mediaFiles);
 
     const newResults: Record<string, ResultItem[]> = {};
 
     for (const angle of anglesToGenerate) {
       try {
-        const titlePrompt = buildTitlePrompt(angle, text, perAngleCount, mediaText);
+        const titlePrompt = buildTitlePrompt(angle, content, perAngleCount);
         const titlesRaw = await chat(
           '你是一个专业的短视频文案写手，擅长写抓人眼球的标题。严格按照用户要求的数量输出，每行一个标题，不要编号。',
           titlePrompt,
@@ -54,7 +63,7 @@ export default function App() {
           try {
             const opener = await chat(
               '你是一个短视频开场白写手，擅长写自然口语化的开头话术。只输出话术内容，不要加前缀。',
-              buildOpenerPrompt(title, angle, text, mediaText),
+              buildOpenerPrompt(title, angle, content),
               images
             );
             items.push({ id: crypto.randomUUID(), title, opener: opener.trim(), angleId: angle.id });
@@ -75,11 +84,17 @@ export default function App() {
     const angle = ANGLES.find((a) => a.id === angleId);
     if (!angle) return;
 
-    const { text: mediaText, images } = buildMediaContext(mediaFiles);
+    // 单条刷新时也重新分析素材（素材可能已变更）
+    let mediaAnalysis = '';
+    if (mediaFiles.length > 0) {
+      mediaAnalysis = await analyzeMedia(mediaFiles);
+    }
+    const content = buildContent(text, mediaAnalysis);
+    const images = getMediaImages(mediaFiles);
 
     try {
       const hintText = hint ? `\n额外要求：${hint}` : '';
-      const titlePrompt = buildTitlePrompt(angle, text, 1, mediaText) + hintText;
+      const titlePrompt = buildTitlePrompt(angle, content, 1) + hintText;
       const titlesRaw = await chat(
         '你是一个专业的短视频文案写手，擅长写抓人眼球的标题。只输出一条标题，不要编号。',
         titlePrompt,
@@ -88,7 +103,7 @@ export default function App() {
       const newTitle = titlesRaw.split('\n')[0].trim();
       const opener = await chat(
         '你是一个短视频开场白写手，只输出话术内容。',
-        buildOpenerPrompt(newTitle, angle, text, mediaText) + hintText,
+        buildOpenerPrompt(newTitle, angle, content) + hintText,
         images
       );
 

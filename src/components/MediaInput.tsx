@@ -110,7 +110,7 @@ export default function MediaInput({ files, onChange }: Props) {
 
   return (
     <div className="media-section">
-      <label className="section-label">📎 素材（可选，添加图片/视频帮 AI 更好理解内容）</label>
+      <label className="section-label">📎 图片/视频（可直接用于生成，无需文字）</label>
 
       <div className="media-buttons">
         <button

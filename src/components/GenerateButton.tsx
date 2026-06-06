@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { Angle, ANGLES, ResultItem, MediaFile } from '../types';
 import { chat } from '../services/deepseek';
-import { buildTitlePrompt, buildOpenerPrompt, buildMediaContext } from '../prompts/templates';
+import { analyzeMedia } from '../services/mediaAnalyzer';
+import { buildTitlePrompt, buildOpenerPrompt, buildContent, getMediaImages } from '../prompts/templates';
 
 interface Props {
   text: string;
@@ -13,19 +14,33 @@ interface Props {
 
 export default function GenerateButton({ text, selectedAngles, count, mediaFiles, onResults }: Props) {
   const [loading, setLoading] = useState(false);
+  const [status, setStatus] = useState('');
   const [error, setError] = useState('');
 
   const isAllRandom = selectedAngles.includes('__all_random__');
 
   async function generate() {
-    if (!text.trim()) { setError('请先粘贴视频文案'); return; }
+    if (!text.trim() && mediaFiles.length === 0) {
+      setError('请粘贴视频文案或添加图片/视频素材');
+      return;
+    }
     if (selectedAngles.length === 0) { setError('请至少选择一个角度'); return; }
     setError('');
     setLoading(true);
 
-    const { text: mediaText, images } = buildMediaContext(mediaFiles);
-
     try {
+      // Step 1: 分析媒体素材
+      let mediaAnalysis = '';
+      if (mediaFiles.length > 0) {
+        setStatus('正在分析素材...');
+        mediaAnalysis = await analyzeMedia(mediaFiles);
+      }
+
+      // Step 2: 拼接最终内容
+      const content = buildContent(text, mediaAnalysis);
+      const images = getMediaImages(mediaFiles);
+
+      // Step 3: 生成标题和话术
       const anglesToGenerate: Angle[] = isAllRandom
         ? ANGLES
         : ANGLES.filter((a) => selectedAngles.includes(a.id));
@@ -34,8 +49,9 @@ export default function GenerateButton({ text, selectedAngles, count, mediaFiles
       const allResults: Record<string, ResultItem[]> = {};
 
       for (const angle of anglesToGenerate) {
+        setStatus(`正在生成 ${angle.emoji} ${angle.label}...`);
         try {
-          const titlePrompt = buildTitlePrompt(angle, text, perAngleCount, mediaText);
+          const titlePrompt = buildTitlePrompt(angle, content, perAngleCount);
           const titlesRaw = await chat(
             '你是一个专业的短视频文案写手，擅长写抓人眼球的标题。严格按照用户要求的数量输出，每行一个标题，不要编号。',
             titlePrompt,
@@ -49,7 +65,7 @@ export default function GenerateButton({ text, selectedAngles, count, mediaFiles
           const items: ResultItem[] = [];
           for (const title of titles) {
             try {
-              const openerPrompt = buildOpenerPrompt(title, angle, text, mediaText);
+              const openerPrompt = buildOpenerPrompt(title, angle, content);
               const opener = await chat(
                 '你是一个短视频开场白写手，擅长写自然口语化的开头话术。只输出话术内容，不要加"开头话术："之类的前缀。',
                 openerPrompt,
@@ -87,13 +103,14 @@ export default function GenerateButton({ text, selectedAngles, count, mediaFiles
       setError('生成失败，请检查网络连接和 API Key 设置');
     } finally {
       setLoading(false);
+      setStatus('');
     }
   }
 
   return (
     <div className="generate-section">
       <button className="generate-btn" onClick={generate} disabled={loading}>
-        {loading ? '⏳ 生成中...' : '🚀 生成'}
+        {loading ? (status || '⏳ 生成中...') : '🚀 生成'}
       </button>
       {error && <p className="error-msg">{error}</p>}
     </div>
