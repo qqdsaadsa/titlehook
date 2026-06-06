@@ -12,14 +12,6 @@ export interface ResultItem {
   angleId: string;
 }
 
-export interface MediaFile {
-  id: string;
-  name: string;
-  type: 'video';
-  dataUrl: string;
-  file: File;
-}
-
 export const ANGLES: Angle[] = [
   { id: 'suspense', label: '悬念式', emoji: '🔮', category: 'hook' },
   { id: 'counterintuitive', label: '反常识', emoji: '🤯', category: 'hook' },

@@ -1,14 +1,9 @@
-import { MediaFile } from '../types';
-import MediaInput from './MediaInput';
-
 interface Props {
   value: string;
   onChange: (value: string) => void;
-  mediaFiles: MediaFile[];
-  onMediaChange: (files: MediaFile[]) => void;
 }
 
-export default function TextInput({ value, onChange, mediaFiles, onMediaChange }: Props) {
+export default function TextInput({ value, onChange }: Props) {
   return (
     <div className="text-input-section">
       <label className="section-label">📝 视频文案</label>
@@ -16,10 +11,9 @@ export default function TextInput({ value, onChange, mediaFiles, onMediaChange }
         className="text-input"
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        placeholder="在此粘贴你的视频文案（也可不填，直接用下方视频生成）..."
+        placeholder="在此粘贴你的视频文案..."
         rows={8}
       />
-      <MediaInput files={mediaFiles} onChange={onMediaChange} />
     </div>
   );
 }
