@@ -1,0 +1,37 @@
+import { ANGLES, ResultItem } from '../types';
+import ResultCard from './ResultCard';
+
+interface Props {
+  results: Record<string, ResultItem[]>;
+  onRefresh: (angleId: string, itemId: string) => void;
+}
+
+export default function ResultGroup({ results, onRefresh }: Props) {
+  const angleIds = Object.keys(results);
+  if (angleIds.length === 0) return null;
+
+  function getAngleLabel(id: string): string {
+    const angle = ANGLES.find((a) => a.id === id);
+    return angle ? `${angle.emoji} ${angle.label}` : id;
+  }
+
+  return (
+    <div className="results-section">
+      <h2 className="results-header">📊 生成结果</h2>
+      {angleIds.map((angleId) => (
+        <details key={angleId} className="angle-group" open>
+          <summary className="angle-group-header">{getAngleLabel(angleId)}</summary>
+          <div className="angle-group-cards">
+            {results[angleId].map((item) => (
+              <ResultCard
+                key={item.id}
+                item={item}
+                onRefresh={() => onRefresh(angleId, item.id)}
+              />
+            ))}
+          </div>
+        </details>
+      ))}
+    </div>
+  );
+}
