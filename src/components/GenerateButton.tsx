@@ -1,16 +1,17 @@
 import { useState } from 'react';
-import { Angle, ANGLES, ResultItem } from '../types';
+import { Angle, ANGLES, ResultItem, MediaFile } from '../types';
 import { chat } from '../services/deepseek';
-import { buildTitlePrompt, buildOpenerPrompt } from '../prompts/templates';
+import { buildTitlePrompt, buildOpenerPrompt, buildMediaContext } from '../prompts/templates';
 
 interface Props {
   text: string;
   selectedAngles: string[];
   count: number;
+  mediaFiles: MediaFile[];
   onResults: (results: Record<string, ResultItem[]>) => void;
 }
 
-export default function GenerateButton({ text, selectedAngles, count, onResults }: Props) {
+export default function GenerateButton({ text, selectedAngles, count, mediaFiles, onResults }: Props) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
@@ -22,6 +23,8 @@ export default function GenerateButton({ text, selectedAngles, count, onResults 
     setError('');
     setLoading(true);
 
+    const { text: mediaText, images } = buildMediaContext(mediaFiles);
+
     try {
       const anglesToGenerate: Angle[] = isAllRandom
         ? ANGLES
@@ -32,10 +35,11 @@ export default function GenerateButton({ text, selectedAngles, count, onResults 
 
       for (const angle of anglesToGenerate) {
         try {
-          const titlePrompt = buildTitlePrompt(angle, text, perAngleCount);
+          const titlePrompt = buildTitlePrompt(angle, text, perAngleCount, mediaText);
           const titlesRaw = await chat(
             '你是一个专业的短视频文案写手，擅长写抓人眼球的标题。严格按照用户要求的数量输出，每行一个标题，不要编号。',
-            titlePrompt
+            titlePrompt,
+            images
           );
           const titles = titlesRaw
             .split('\n')
@@ -45,10 +49,11 @@ export default function GenerateButton({ text, selectedAngles, count, onResults 
           const items: ResultItem[] = [];
           for (const title of titles) {
             try {
-              const openerPrompt = buildOpenerPrompt(title, angle, text);
+              const openerPrompt = buildOpenerPrompt(title, angle, text, mediaText);
               const opener = await chat(
                 '你是一个短视频开场白写手，擅长写自然口语化的开头话术。只输出话术内容，不要加"开头话术："之类的前缀。',
-                openerPrompt
+                openerPrompt,
+                images
               );
               items.push({
                 id: crypto.randomUUID(),

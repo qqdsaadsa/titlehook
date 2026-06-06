@@ -1,6 +1,27 @@
-import { Angle } from '../types';
+import { Angle, MediaFile } from '../types';
 
-export function buildTitlePrompt(angle: Angle, text: string, count: number): string {
+/**
+ * 根据媒体文件生成文本描述和图片 base64 列表
+ * 文本描述用于追加到 prompt 中，图片列表用于发送给 vision API
+ */
+export function buildMediaContext(files: MediaFile[]): { text: string; images: string[] } {
+  if (files.length === 0) return { text: '', images: [] };
+
+  const imageCount = files.filter((f) => f.type === 'image').length;
+  const videoCount = files.filter((f) => f.type === 'video').length;
+
+  const parts: string[] = [];
+  if (imageCount > 0) parts.push(`${imageCount} 张参考图片`);
+  if (videoCount > 0) parts.push(`${videoCount} 个视频的首帧截图（${files.filter((f) => f.type === 'video').map((f) => f.name).join('、')}）`);
+  parts.push('请结合视觉内容生成更贴合画面风格的标题');
+
+  return {
+    text: '\n\n素材信息：' + parts.join('，') + '。',
+    images: files.map((f) => f.dataUrl),
+  };
+}
+
+export function buildTitlePrompt(angle: Angle, text: string, count: number, mediaInfo?: string): string {
   const anglePrompts: Record<string, string> = {
     suspense: '为这段视频文案生成悬念式标题。标题要留下悬念，让观众产生强烈的好奇心想要点击观看。字数5-30字。',
     counterintuitive: '为这段视频文案生成反常识标题。标题要用一个颠覆常见认知的观点抓住观众，让人忍不住想验证真假。字数5-30字。',
@@ -23,15 +44,17 @@ export function buildTitlePrompt(angle: Angle, text: string, count: number): str
   };
 
   const prompt = anglePrompts[angle.id] || anglePrompts.suspense;
-  return `${prompt}\n\n视频文案内容：\n${text}\n\n请生成 ${count} 条标题，每行一条，不要编号，直接输出标题内容。`;
+  const extra = mediaInfo || '';
+  return `${prompt}\n\n视频文案内容：\n${text}${extra}\n\n请生成 ${count} 条标题，每行一条，不要编号，直接输出标题内容。`;
 }
 
-export function buildOpenerPrompt(title: string, angle: Angle, text: string): string {
+export function buildOpenerPrompt(title: string, angle: Angle, text: string, mediaInfo?: string): string {
+  const extra = mediaInfo || '';
   return `为以下视频标题编写配套的开头话术。
 
 角度风格：${angle.label}
 视频标题：${title}
-原始文案：${text}
+原始文案：${text}${extra}
 
 要求：
 1. 开头话术必须承接标题的钩子，保持内容关联
