@@ -4,8 +4,10 @@ const path = require('path');
 const fs = require('fs');
 let mainWindow = null;
 electron.app.whenReady().then(() => {
-    const { ipcMain, BrowserWindow } = electron;
+    const { ipcMain, BrowserWindow, Menu } = electron;
     const app = electron.app;
+    // 去掉顶部英文菜单栏
+    Menu.setApplicationMenu(null);
     let configPath = path.join(app.getPath('userData'), 'config.json');
     function readConfig() {
         try {
