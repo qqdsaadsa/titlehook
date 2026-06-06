@@ -1,0 +1,36 @@
+{
+  "name": "title-hook",
+  "version": "1.0.0",
+  "description": "视频标题 & 开头话术生成器",
+  "main": "dist-electron/main.js",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build && tsc -p tsconfig.node.json",
+    "start": "electron .",
+    "pack": "electron-builder --dir",
+    "dist": "electron-builder"
+  },
+  "build": {
+    "appId": "com.titlehook.app",
+    "productName": "标题钩子",
+    "directories": { "output": "release" },
+    "win": { "target": "nsis" },
+    "files": ["dist/**/*", "dist-electron/**/*"]
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "react": "^19.2.7",
+    "react-dom": "^19.2.7"
+  },
+  "devDependencies": {
+    "@types/react": "^19.2.17",
+    "@types/react-dom": "^19.2.3",
+    "@vitejs/plugin-react": "^5.2.0",
+    "electron": "^34.5.8",
+    "electron-builder": "^25.1.8",
+    "typescript": "5.8",
+    "vite": "^6.4.3"
+  }
+}
