@@ -48,7 +48,7 @@ async function getHotVideosFromAI(
     if (!jsonMatch) return [];
     const items = JSON.parse(jsonMatch[0]) as HotVideoItem[];
     return items.slice(0, perPage);
-  } catch {
-    return [];
+  } catch (e) {
+    throw e; // Let caller handle error display
   }
 }
