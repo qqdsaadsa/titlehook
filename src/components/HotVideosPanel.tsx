@@ -64,9 +64,13 @@ export default function HotVideosPanel({ industry }: Props) {
         <>
           {videos.map((v, i) => (
             <div key={i} className="hot-video-item">
-              <a href={v.url} className="hot-video-link" target="_blank" rel="noreferrer">
-                {v.title}
-              </a>
+              {v.url ? (
+                <a href={v.url} className="hot-video-link" target="_blank" rel="noreferrer">
+                  {v.title}
+                </a>
+              ) : (
+                <span className="hot-video-title">{v.title}</span>
+              )}
               <span className="hot-video-topic">{v.topicSummary}</span>
             </div>
           ))}

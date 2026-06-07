@@ -902,6 +902,17 @@ body::after {
 
 .hot-video-link:hover { color: #a0c0ff; }
 
+.hot-video-title {
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 200px;
+  flex-shrink: 0;
+}
+
 .hot-video-topic {
   color: var(--text-secondary);
   font-size: 13px;
