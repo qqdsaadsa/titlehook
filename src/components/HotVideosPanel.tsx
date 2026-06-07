@@ -32,7 +32,9 @@ export default function HotVideosPanel({ industry }: Props) {
 
   useEffect(() => {
     setPage(1);
-    fetchVideos(1);
+    if (industry) {
+      fetchVideos(1);
+    }
   }, [industry, fetchVideos]);
 
   function handleLoadMore() {
@@ -44,6 +46,7 @@ export default function HotVideosPanel({ industry }: Props) {
   if (!industry) {
     return (
       <div className="hot-videos-panel">
+        <h3 className="panel-header">📊 行业爆火</h3>
         <div className="panel-placeholder">请先确认行业领域</div>
       </div>
     );
@@ -51,9 +54,12 @@ export default function HotVideosPanel({ industry }: Props) {
 
   return (
     <div className="hot-videos-panel">
-      <div className="panel-header">📊 行业爆火</div>
-      {videos.length === 0 && !loading && (
-        <div className="panel-empty">暂无数据</div>
+      <h3 className="panel-header">📊 行业爆火</h3>
+      {loading && videos.length === 0 && (
+        <div className="panel-loading">⏳ 正在搜索最新资讯...</div>
+      )}
+      {!loading && videos.length === 0 && (
+        <div className="panel-empty">暂无数据，请确认行业名称是否正确</div>
       )}
       {videos.map((v, i) => (
         <div key={i} className="hot-video-item">
@@ -67,11 +73,11 @@ export default function HotVideosPanel({ industry }: Props) {
       <div className="panel-footer">
         {loading ? (
           <span className="panel-loading">加载中...</span>
-        ) : (
+        ) : videos.length > 0 ? (
           <button className="load-more-btn" onClick={handleLoadMore}>
             加载更多
           </button>
-        )}
+        ) : null}
       </div>
     </div>
   );

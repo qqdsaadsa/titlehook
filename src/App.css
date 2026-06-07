@@ -865,7 +865,9 @@ body::after {
   font-weight: 700;
   color: #fff;
   letter-spacing: 0.02em;
-  margin-bottom: 12px;
+  margin: 0 0 12px 0;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
 }
 
 .panel-placeholder,
