@@ -1256,6 +1256,7 @@ body::after {
 }
 
 .link-topic-controls .generate-btn {
+  width: auto;
   flex-shrink: 0;
   padding: 10px 28px;
   font-size: 14px;
