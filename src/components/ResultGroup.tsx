@@ -4,9 +4,10 @@ import ResultCard from './ResultCard';
 interface Props {
   results: Record<string, ResultItem[]>;
   onRefresh: (angleId: string, itemId: string, hint?: string) => void;
+  onRefreshOpener: (angleId: string, itemId: string, hint?: string) => void;
 }
 
-export default function ResultGroup({ results, onRefresh }: Props) {
+export default function ResultGroup({ results, onRefresh, onRefreshOpener }: Props) {
   const angleIds = Object.keys(results);
   if (angleIds.length === 0) return null;
 
@@ -17,7 +18,7 @@ export default function ResultGroup({ results, onRefresh }: Props) {
 
   return (
     <div className="results-section">
-      <h2 className="results-header">📊 生成结果</h2>
+      <h2 className="results-header">✦ 生成结果</h2>
       {angleIds.map((angleId) => (
         <details key={angleId} className="angle-group" open>
           <summary className="angle-group-header">{getAngleLabel(angleId)}</summary>
@@ -27,6 +28,7 @@ export default function ResultGroup({ results, onRefresh }: Props) {
                 key={item.id}
                 item={item}
                 onRefresh={(hint) => onRefresh(angleId, item.id, hint)}
+                onRefreshOpener={(hint) => onRefreshOpener(angleId, item.id, hint)}
               />
             ))}
           </div>

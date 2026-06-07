@@ -6,7 +6,7 @@ interface Props {
 export default function TextInput({ value, onChange }: Props) {
   return (
     <div className="text-input-section">
-      <label className="section-label">📝 视频文案</label>
+      <label className="section-label">▸ 视频文案</label>
       <textarea
         className="text-input"
         value={value}

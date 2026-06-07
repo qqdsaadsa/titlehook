@@ -12,7 +12,7 @@
   },
   "build": {
     "appId": "com.titlehook.app",
-    "productName": "标题钩子",
+    "productName": "标题",
     "directories": {
       "output": "release"
     },

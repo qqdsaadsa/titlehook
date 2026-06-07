@@ -30,7 +30,7 @@ export default function AngleSelector({ selected, onChange, count, onCountChange
 
   return (
     <div className="angle-selector-section">
-      <label className="section-label">🏷️ 选择角度</label>
+      <label className="section-label">▸ 选择角度</label>
       <div className="angle-tags">
         <button
           className={`angle-tag all-random ${isAllRandom ? 'active' : ''}`}

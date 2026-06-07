@@ -88,7 +88,7 @@ export default function GenerateButton({ text, selectedAngles, count, onResults 
   return (
     <div className="generate-section">
       <button className="generate-btn" onClick={generate} disabled={loading}>
-        {loading ? '⏳ 生成中...' : '🚀 生成'}
+        {loading ? '⏳ 生成中...' : '⚡ 生成标题'}
       </button>
       {error && <p className="error-msg">{error}</p>}
     </div>
