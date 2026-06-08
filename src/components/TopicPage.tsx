@@ -3,7 +3,6 @@ import { TopicResultItem, TOPIC_QUADRANTS } from '../types';
 import { chat } from '../services/deepseek';
 import { buildTopicPrompt, buildTopicCustomRefreshPrompt } from '../prompts/topicTemplates';
 import IndustryInput from './IndustryInput';
-import HotVideosPanel from './HotVideosPanel';
 import QuadrantSelector from './QuadrantSelector';
 import CountSlider from './CountSlider';
 import TopicGenerateButton from './TopicGenerateButton';
@@ -114,10 +113,6 @@ export default function TopicPage() {
   return (
     <div className="topic-page">
       <IndustryInput onConfirm={handleConfirmIndustry} />
-
-      <div className="topic-divider" />
-
-      <HotVideosPanel industry={confirmedIndustry} />
 
       <div className="topic-divider" />
 

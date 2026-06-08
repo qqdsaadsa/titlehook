@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Angle, ANGLES, ResultItem } from '../types';
+import { Angle, ANGLES, ResultItem, CustomAngle } from '../types';
 import { chat } from '../services/deepseek';
 import { buildTitlePrompt, buildOpenerPrompt } from '../prompts/templates';
 
@@ -7,14 +7,21 @@ interface Props {
   text: string;
   selectedAngles: string[];
   count: number;
+  customAngles: CustomAngle[];
   onResults: (results: Record<string, ResultItem[]>) => void;
 }
 
-export default function GenerateButton({ text, selectedAngles, count, onResults }: Props) {
+/** Convert CustomAngle to Angle-like for prompt building */
+function customToAngle(ca: CustomAngle): Angle {
+  return { id: ca.id, label: ca.label, emoji: ca.emoji, category: 'hook' };
+}
+
+export default function GenerateButton({ text, selectedAngles, count, customAngles, onResults }: Props) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
   const isAllRandom = selectedAngles.includes('__all_random__');
+  const allAngles = [...ANGLES, ...customAngles.map(customToAngle)];
 
   async function generate() {
     if (!text.trim()) { setError('请先粘贴视频文案'); return; }
@@ -24,15 +31,19 @@ export default function GenerateButton({ text, selectedAngles, count, onResults 
 
     try {
       const anglesToGenerate: Angle[] = isAllRandom
-        ? ANGLES
-        : ANGLES.filter((a) => selectedAngles.includes(a.id));
+        ? allAngles
+        : allAngles.filter((a) => selectedAngles.includes(a.id));
       const perAngleCount = isAllRandom ? 1 : count;
 
       const allResults: Record<string, ResultItem[]> = {};
 
       for (const angle of anglesToGenerate) {
+        // Check if this is a custom angle
+        const custom = customAngles.find((ca) => ca.id === angle.id);
+        const promptText = custom ? `${custom.promptContent}\n\n视频文案内容：\n${text}` : text;
+
         try {
-          const titlePrompt = buildTitlePrompt(angle, text, perAngleCount);
+          const titlePrompt = buildTitlePrompt(angle, promptText, perAngleCount);
           const titlesRaw = await chat(
             '你是一个专业的短视频文案写手，擅长写抓人眼球的标题。严格按照用户要求的数量输出，每行一个标题，不要编号。',
             titlePrompt
@@ -45,7 +56,7 @@ export default function GenerateButton({ text, selectedAngles, count, onResults 
           const items: ResultItem[] = [];
           for (const title of titles) {
             try {
-              const openerPrompt = buildOpenerPrompt(title, angle, text);
+              const openerPrompt = buildOpenerPrompt(title, angle, promptText);
               const opener = await chat(
                 '你是一个短视频开场白写手，擅长写自然口语化的开头话术。只输出话术内容，不要加"开头话术："之类的前缀。',
                 openerPrompt

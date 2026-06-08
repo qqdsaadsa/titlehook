@@ -61,6 +61,60 @@ ${hint}
 请直接输出符合要求的话术，不要输出你的理解过程、解释或任何前缀。`;
 }
 
+// 角度ID列表，供链接标题生成时分配
+const ANGLE_IDS = [
+  'suspense','counterintuitive','question','controversial',
+  'pain','rant','anxiety','surprise',
+  'tutorial','tip','list','data',
+  'story','challenge','reveal',
+  'compare','beforeafter','result',
+];
+
+export function buildLinkTitlePrompt(
+  linkContent: string,
+  text: string,
+  count: number
+): string {
+  return `你是一个资深的短视频文案策划师。请分析以下参考链接/文案中蕴含的内容方法论和选题策略。
+
+⚠️ 重要：所有生成的标题必须紧紧围绕下面的"视频主题"，用参考内容的方法论来包装这个主题，绝对不能脱离主题去泛泛而谈。
+
+视频主题：${text}
+
+===== 参考内容（标题方法论） =====
+${linkContent}
+===== 参考内容结束 =====
+
+要求：
+1. 先理解参考内容中的标题方法、角度、风格
+2. 用这套方法论，全部围绕"${text}"主题生成标题
+3. 生成 ${count} 条标题
+4. 每条标题5-30字，风格多样，必须包含主题关键词
+5. 每条标题分配一个最合适的角度ID，从以下列表中选择：
+${ANGLE_IDS.join(', ')}
+
+返回严格JSON格式（不要加代码块标记）：
+[
+  {"title": "标题内容", "angleId": "角度ID"},
+  ...
+]`;
+}
+
+export function buildLinkOpenerPrompt(title: string, angleLabel: string, linkContent: string): string {
+  return `为以下视频标题编写配套的开头话术。
+
+参考方法论来源：${linkContent.slice(0, 200)}
+角度风格：${angleLabel}
+视频标题：${title}
+
+要求：
+1. 开头话术必须承接标题的钩子，保持内容关联
+2. 前几句就要抓住观众的注意力
+3. 语言自然口语化，像在和朋友聊天
+4. 字数5-100字
+5. 只输出话术内容，不要加任何前缀或说明`;
+}
+
 export function buildOpenerPrompt(title: string, angle: Angle, text: string): string {
   return `为以下视频标题编写配套的开头话术。
 

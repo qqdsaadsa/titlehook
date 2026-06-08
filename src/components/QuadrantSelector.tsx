@@ -17,14 +17,15 @@ export default function QuadrantSelector({ selected, onChange }: Props) {
   return (
     <div className="quadrant-selector">
       <label className="section-label">🎯 选题生成</label>
-      <div className="quadrant-tags">
+      <div className="quadrant-bars">
         {TOPIC_QUADRANTS.map((q) => (
           <button
             key={q.id}
-            className={`quadrant-tag ${selected.includes(q.id) ? 'active' : ''}`}
+            className={`quadrant-bar ${selected.includes(q.id) ? 'active' : ''}`}
             onClick={() => toggle(q.id)}
           >
-            {q.label}
+            <span className="quadrant-bar-label">{q.label}</span>
+            <span className="quadrant-bar-desc">{q.description}</span>
           </button>
         ))}
       </div>
