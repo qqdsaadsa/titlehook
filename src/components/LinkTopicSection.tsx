@@ -21,9 +21,24 @@ async function generateResults(
 ): Promise<TopicResultItem[]> {
   const prompt = buildLinkTopicPrompt(industry, linkContent, count);
   const raw = await chat(
-    '你是一个专业的短视频内容策划师，擅长分析参考内容并生成有吸引力的选题。严格按照要求的数量输出，每行一个选题，不要编号。',
+    '你是一个专业的短视频内容策划师，擅长分析参考内容并生成有吸引力的选题。只返回JSON数组，不要其他内容。',
     prompt
   );
+  // Parse JSON array
+  const cleaned = raw.replace(/```json\s*/g, '').replace(/```\s*/g, '');
+  const match = cleaned.match(/\[[\s\S]*\]/);
+  if (match) {
+    try {
+      const items = JSON.parse(match[0]) as { title: string; reason?: string }[];
+      return items.map((item) => ({
+        id: crypto.randomUUID(),
+        title: item.title,
+        quadrantId: 'link',
+        reason: item.reason || '',
+      }));
+    } catch {}
+  }
+  // Fallback: line by line
   return raw
     .split('\n')
     .map((t) => t.trim())
@@ -31,11 +46,11 @@ async function generateResults(
     .map((title) => ({ id: crypto.randomUUID(), title, quadrantId: 'link' }));
 }
 
-/** 分析链接内容，返回 AI 识别的选题类型数量 */
+/** 分析链接内容，返回 AI 识别的选题类型数量和逻辑摘要 */
 async function analyzeLinkContent(
   industry: string,
   linkContent: string
-): Promise<number> {
+): Promise<{ count: number; summary: string }> {
   const prompt = buildLinkAnalyzePrompt(industry, linkContent);
   const raw = await chat(
     '你是一个短视频内容分析专家。只返回JSON，不要有任何其他内容。',
@@ -48,10 +63,14 @@ async function analyzeLinkContent(
     try {
       const parsed = JSON.parse(match[0]);
       const n = Number(parsed.typeCount);
-      if (n > 0 && n <= 50) return n;
+      const types: string[] = parsed.types || [];
+      const summary = types.length > 0
+        ? `AI 识别到 ${n} 种选题类型：\n${types.map((t: string, i: number) => `${i + 1}. ${t}`).join('\n')}`
+        : `AI 识别到 ${n} 种选题类型`;
+      if (n > 0 && n <= 50) return { count: n, summary };
     } catch {}
   }
-  return 0; // 0 表示分析失败，回退到手动设置的数量
+  return { count: 0, summary: 'AI 自动分析链接内容中的选题方法论' };
 }
 
 // localStorage 兼容：补上 defaultCount
@@ -85,6 +104,7 @@ export default function LinkTopicSection({ industry }: Props) {
   const [results, setResults] = useState<TopicResultItem[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [linkMethodology, setLinkMethodology] = useState('');
   const [linkContent, setLinkContent] = useState('');
 
   // ===== 自定义文案选题 =====
@@ -94,6 +114,7 @@ export default function LinkTopicSection({ industry }: Props) {
   const [textLoading, setTextLoading] = useState(false);
   const [textError, setTextError] = useState('');
   const [textContent, setTextContent] = useState('');
+  const [textMethodology, setTextMethodology] = useState('');
 
   // ===== 查看来源 =====
   const [showLinkSource, setShowLinkSource] = useState(false);
@@ -102,6 +123,7 @@ export default function LinkTopicSection({ industry }: Props) {
   // ===== 收藏命名 =====
   const [showSaveInput, setShowSaveInput] = useState(false);
   const [saveName, setSaveName] = useState('');
+  const [pendingSaveContent, setPendingSaveContent] = useState('');
 
   // persist saved topics
   useEffect(() => {
@@ -191,6 +213,16 @@ export default function LinkTopicSection({ industry }: Props) {
     }
   }
 
+  function handleSaveItem(item: TopicResultItem) {
+    const reason = item.reason || '';
+    const defaultName = item.title.length > 15 ? item.title.slice(0, 15) + '...' : item.title;
+    // 保存完整的生成逻辑，方便后续直接生成
+    const content = `基于以下方法生成选题：${reason}\n\n原始选题方法论：\n${linkContent || textContent}`;
+    setSaveName(defaultName);
+    setPendingSaveContent(content);
+    setShowSaveInput(true);
+  }
+
   // ============ 自定义链接选题 ============
 
   async function generate() {
@@ -202,10 +234,11 @@ export default function LinkTopicSection({ industry }: Props) {
       const content = `参考链接：${link.trim()}`;
       setLinkContent(content);
 
-      // Step 1: AI 分析链接内容，判断选题类型数量
-      const typeCount = await analyzeLinkContent(industry, content);
-      // Step 2: 用分析出的数量生成（失败则用用户手动设置的数量）
-      const finalCount = typeCount > 0 ? typeCount : 5;
+      // Step 1: AI 分析链接内容，判断选题类型数量和逻辑
+      const analyzed = await analyzeLinkContent(industry, content);
+      setLinkMethodology(analyzed.summary);
+      // Step 2: 用分析出的数量生成（失败则用默认5）
+      const finalCount = analyzed.count > 0 ? Math.min(analyzed.count, 50) : 5;
       setResults(await generateResults(industry, content, finalCount));
     } catch {
       setError('生成失败，请检查网络连接和 API Key 设置');
@@ -265,18 +298,20 @@ export default function LinkTopicSection({ industry }: Props) {
       ? link.trim().slice(0, 20) + '...'
       : link.trim();
     setSaveName(defaultName);
+    setPendingSaveContent(linkContent);
     setShowSaveInput(true);
   }
 
   function handleConfirmSave() {
-    const content = linkContent || textContent;
+    const content = pendingSaveContent || linkContent || textContent;
     if (!saveName.trim() || !content) return;
     if (savedTopics.some((t) => t.linkContent === content)) return;
     setSavedTopics((prev) => [
       ...prev,
-      { id: crypto.randomUUID(), label: saveName.trim(), linkContent: content, defaultCount: 1, isBuiltin: false },
+      { id: crypto.randomUUID(), label: saveName.trim(), linkContent: content, defaultCount: 5, isBuiltin: false },
     ]);
     setShowSaveInput(false);
+    setPendingSaveContent('');
   }
 
   // ============ 自定义文案选题 ============
@@ -289,8 +324,9 @@ export default function LinkTopicSection({ industry }: Props) {
     try {
       const content = `参考文案：${text.trim()}`;
       setTextContent(content);
-      const typeCount = await analyzeLinkContent(industry, content);
-      const finalCount = typeCount > 0 ? Math.min(typeCount, 20) : textCount;
+      const analyzed = await analyzeLinkContent(industry, content);
+      setTextMethodology(analyzed.summary);
+      const finalCount = analyzed.count > 0 ? Math.min(analyzed.count, 20) : textCount;
       setTextResults(await generateResults(industry, content, finalCount));
     } catch {
       setTextError('生成失败，请检查网络连接和 API Key 设置');
@@ -346,6 +382,7 @@ export default function LinkTopicSection({ industry }: Props) {
       ? text.trim().slice(0, 20) + '...'
       : text.trim();
     setSaveName(defaultName);
+    setPendingSaveContent(textContent);
     setShowSaveInput(true);
   }
 
@@ -407,6 +444,7 @@ export default function LinkTopicSection({ industry }: Props) {
                 item={item}
                 onRefresh={() => handleFixedRefresh(item.id)}
                 onCustomRefresh={(hint) => handleFixedCustomRefresh(item.id, hint)}
+                onSave={() => handleSaveItem(item)}
               />
             ))}
           </div>
@@ -448,10 +486,10 @@ export default function LinkTopicSection({ industry }: Props) {
         <>
           <div className="link-topic-controls" style={{ marginTop: 0 }}>
             <button className="view-source-btn" onClick={() => setShowLinkSource(!showLinkSource)}>
-              {showLinkSource ? '隐藏来源' : '查看来源'}
+              {showLinkSource ? '隐藏逻辑' : '生成逻辑'}
             </button>
           </div>
-          {showLinkSource && <div className="source-content-box">{linkContent}</div>}
+          {showLinkSource && <div className="source-content-box">{linkMethodology || linkContent}</div>}
         </>
       )}
 
@@ -481,6 +519,7 @@ export default function LinkTopicSection({ industry }: Props) {
                 item={item}
                 onRefresh={() => handleRefresh(item.id)}
                 onCustomRefresh={(hint) => handleCustomRefresh(item.id, hint)}
+                onSave={() => handleSaveItem(item)}
               />
             ))}
           </div>
@@ -534,7 +573,7 @@ export default function LinkTopicSection({ industry }: Props) {
               {showTextSource ? '隐藏来源' : '查看来源'}
             </button>
           </div>
-          {showTextSource && <div className="source-content-box">{textContent}</div>}
+          {showTextSource && <div className="source-content-box">{textMethodology || textContent}</div>}
         </>
       )}
 
@@ -547,6 +586,7 @@ export default function LinkTopicSection({ industry }: Props) {
                 item={item}
                 onRefresh={() => handleTextRefresh(item.id)}
                 onCustomRefresh={(hint) => handleTextCustomRefresh(item.id, hint)}
+                onSave={() => handleSaveItem(item)}
               />
             ))}
           </div>

@@ -5,9 +5,10 @@ interface Props {
   item: ResultItem;
   onRefresh: (hint?: string) => void;
   onRefreshOpener: (hint?: string) => void;
+  onSave?: () => void;
 }
 
-export default function ResultCard({ item, onRefresh, onRefreshOpener }: Props) {
+export default function ResultCard({ item, onRefresh, onRefreshOpener, onSave }: Props) {
   const [expanded, setExpanded] = useState(false);
   const [showTitleCustom, setShowTitleCustom] = useState(false);
   const [showOpenerCustom, setShowOpenerCustom] = useState(false);
@@ -80,8 +81,17 @@ export default function ResultCard({ item, onRefresh, onRefreshOpener }: Props) 
           <button className="title-act-btn custom" onClick={handleToggleTitleCustom}>
             {showTitleCustom ? '✕' : '💡'}
           </button>
+          {onSave && (
+            <button className="title-act-btn save" onClick={(e) => { e.stopPropagation(); onSave(); }} title="保存为自定义角度">
+              💾
+            </button>
+          )}
         </div>
       </div>
+      {/* ── 生成依据 ── */}
+      {item.reason && (
+        <div className="result-reason">{item.reason}</div>
+      )}
 
       {/* 标题自定义输入 */}
       {showTitleCustom && (

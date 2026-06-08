@@ -31,6 +31,7 @@ export interface ResultItem {
   title: string;
   opener: string;
   angleId: string;
+  reason?: string;
 }
 
 export const ANGLES: Angle[] = [
@@ -67,6 +68,7 @@ export interface TopicResultItem {
   id: string;
   title: string;
   quadrantId: string;
+  reason?: string;
 }
 
 export interface HotVideoItem {

@@ -475,7 +475,13 @@ body::after {
 }
 .result-card:hover {
   border-color: var(--border-glow);
-  box-shadow: 0 0 18px var(--accent-glow);
+}
+
+.result-reason {
+  font-size: 10px;
+  color: rgba(255,255,255,0.2);
+  padding: 0 14px 6px;
+  font-style: italic;
 }
 
 .result-title-row {
@@ -926,6 +932,35 @@ body::after {
   box-shadow: 0 2px 14px rgba(34,197,94,0.3);
 }
 
+.industry-confirmed-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.industry-confirmed-text {
+  font-size: 18px;
+  font-weight: 600;
+  color: #fff;
+  padding: 6px 0;
+}
+
+.industry-change-btn {
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text-secondary);
+  cursor: pointer;
+  font-size: 12px;
+  padding: 4px 12px;
+  font-family: var(--font);
+  transition: all 0.2s;
+}
+.industry-change-btn:hover {
+  border-color: var(--border-active);
+  color: #fff;
+}
+
 /* ---------- Topic Divider ---------- */
 .topic-divider {
   height: 1px;
@@ -1188,6 +1223,13 @@ body::after {
   box-shadow: 0 0 18px var(--accent-glow);
 }
 
+.topic-result-reason {
+  font-size: 11px;
+  color: var(--text-muted);
+  padding: 0 14px 4px;
+  font-style: italic;
+}
+
 .topic-result-row {
   display: flex;
   align-items: center;
@@ -1241,6 +1283,24 @@ body::after {
   background: rgba(240,160,80,0.1);
   border-color: rgba(240,160,80,0.2);
   color: #f5c080;
+}
+
+.topic-act-btn.save {
+  color: var(--amber);
+  font-size: 13px;
+}
+.topic-act-btn.save:hover {
+  background: rgba(255,193,7,0.12);
+  border-color: rgba(255,193,7,0.3);
+  color: #ffc107;
+}
+
+/* Title card save icon */
+.title-act-btn.save {
+  color: var(--amber);
+}
+.title-act-btn.save:hover {
+  color: #ffc107;
 }
 
 /* ---------- Custom Refresh Panel ---------- */

@@ -5,9 +5,10 @@ interface Props {
   results: Record<string, ResultItem[]>;
   onRefresh: (angleId: string, itemId: string, hint?: string) => void;
   onRefreshOpener: (angleId: string, itemId: string, hint?: string) => void;
+  onSaveItem?: (angleId: string, itemId: string) => void;
 }
 
-export default function ResultGroup({ results, onRefresh, onRefreshOpener }: Props) {
+export default function ResultGroup({ results, onRefresh, onRefreshOpener, onSaveItem }: Props) {
   const angleIds = Object.keys(results);
   if (angleIds.length === 0) return null;
 
@@ -29,6 +30,7 @@ export default function ResultGroup({ results, onRefresh, onRefreshOpener }: Pro
                 item={item}
                 onRefresh={(hint) => onRefresh(angleId, item.id, hint)}
                 onRefreshOpener={(hint) => onRefreshOpener(angleId, item.id, hint)}
+                onSave={onSaveItem ? () => onSaveItem(angleId, item.id) : undefined}
               />
             ))}
           </div>

@@ -41,7 +41,12 @@ export default function App() {
         </button>
       </header>
       <main>
-        {activeTab === 'topic' ? <TopicPage /> : <TitlePage />}
+        <div style={{ display: activeTab === 'topic' ? 'block' : 'none' }}>
+          <TopicPage />
+        </div>
+        <div style={{ display: activeTab === 'title' ? 'block' : 'none' }}>
+          <TitlePage />
+        </div>
       </main>
     </div>
   );

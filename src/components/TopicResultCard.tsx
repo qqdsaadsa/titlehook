@@ -6,9 +6,10 @@ interface Props {
   item: TopicResultItem;
   onRefresh: () => void;
   onCustomRefresh: (hint: string) => void;
+  onSave?: () => void;
 }
 
-export default function TopicResultCard({ item, onRefresh, onCustomRefresh }: Props) {
+export default function TopicResultCard({ item, onRefresh, onCustomRefresh, onSave }: Props) {
   const [showCustom, setShowCustom] = useState(false);
 
   async function copyText(text: string) {
@@ -41,8 +42,20 @@ export default function TopicResultCard({ item, onRefresh, onCustomRefresh }: Pr
           >
             ⚡
           </button>
+          {onSave && (
+            <button
+              className="topic-act-btn save"
+              onClick={onSave}
+              title="收藏到固定选题"
+            >
+              ⭐
+            </button>
+          )}
         </div>
       </div>
+      {item.reason && (
+        <div className="topic-result-reason">{item.reason}</div>
+      )}
       {showCustom && (
         <CustomRefreshPanel
           originalTitle={item.title}

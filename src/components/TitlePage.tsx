@@ -3,6 +3,7 @@ import TextInput from './TextInput';
 import AngleSelector from './AngleSelector';
 import GenerateButton from './GenerateButton';
 import ResultGroup from './ResultGroup';
+import ResultCard from './ResultCard';
 import GlobalRefresh from './GlobalRefresh';
 import { ResultItem, ANGLES, Angle, CustomAngle, loadCustomAngles, saveCustomAngles } from '../types';
 import { chat } from '../services/deepseek';
@@ -35,6 +36,21 @@ export default function TitlePage() {
     setSelectedAngles((prev) => prev.filter((s) => s !== id));
   }
 
+  function handleSaveItemAsAngle(angleId: string, itemId: string) {
+    // Find item from linkResults or textTitleResults
+    const allResults = { ...linkResults, ...textTitleResults };
+    const items = allResults[angleId];
+    if (!items) return;
+    const item = items.find((r) => r.id === itemId);
+    if (!item) return;
+    const label = item.title.length > 15 ? item.title.slice(0, 15) + '...' : item.title;
+    const promptContent = `# ${item.title}\n\n生成依据：${item.reason || ''}\n\n原始参考内容：${linkContent || textTitleContent}`;
+    setCustomAngles((prev) => [
+      ...prev,
+      { id: crypto.randomUUID(), label, emoji: '💾', category: 'custom', promptContent },
+    ]);
+  }
+
   // ===== 链接标题生成 =====
   const [linkInput, setLinkInput] = useState('');
   const [linkResults, setLinkResults] = useState<Record<string, ResultItem[]>>({});
@@ -42,6 +58,7 @@ export default function TitlePage() {
   const [linkError, setLinkError] = useState('');
   const [linkContent, setLinkContent] = useState('');
   const [showLinkSource, setShowLinkSource] = useState(false);
+  const [linkMethodology, setLinkMethodology] = useState('');
   const hasLinkResults = Object.keys(linkResults).length > 0;
 
   // ===== 自定义文案标题 =====
@@ -52,27 +69,33 @@ export default function TitlePage() {
   const [textTitleError, setTextTitleError] = useState('');
   const [textTitleContent, setTextTitleContent] = useState('');
   const [showTextTitleSource, setShowTextTitleSource] = useState(false);
+  const [textTitleMethodology, setTextTitleMethodology] = useState('');
   const hasTextTitleResults = Object.keys(textTitleResults).length > 0;
 
-  /** 分析链接内容，返回建议生成数量 (5-50) */
-  async function analyzeLinkCount(content: string): Promise<number> {
-    const prompt = `分析以下内容中蕴含的选题方法论，判断适合生成多少条标题（5-50条）。
+  /** 分析链接内容，返回建议生成数量和逻辑摘要 */
+  async function analyzeLinkCount(content: string): Promise<{ count: number; summary: string }> {
+    const prompt = `分析以下内容中蕴含的选题方法论，判断适合生成多少条标题（5-50条），并列出发掘到的方法论类型。
 
 ===== 内容 =====
 ${content}
 ===== 结束 =====
 
-返回严格JSON：{"count": <数字,5-50>}`;
+返回严格JSON：{"count": <数字,5-50>, "types": ["类型1", "类型2", ...]}`;
     const raw = await chat('你是一个内容分析专家。只返回JSON。', prompt);
     const cleaned = raw.replace(/```json\s*/g, '').replace(/```\s*/g, '');
     const match = cleaned.match(/\{[\s\S]*\}/);
     if (match) {
       try {
-        const n = Number(JSON.parse(match[0]).count);
-        if (n >= 5 && n <= 50) return n;
+        const parsed = JSON.parse(match[0]);
+        const n = Number(parsed.count);
+        const types: string[] = parsed.types || [];
+        const summary = types.length > 0
+          ? `AI 识别到 ${n} 种标题方法：\n${types.map((t: string, i: number) => `${i + 1}. ${t}`).join('\n')}`
+          : `AI 识别到 ${n} 种标题方法`;
+        if (n >= 5 && n <= 50) return { count: n, summary };
       } catch {}
     }
-    return 5;
+    return { count: 5, summary: 'AI 自动分析内容中的标题方法论' };
   }
 
   async function handleLinkGenerate() {
@@ -83,8 +106,10 @@ ${content}
       const content = `参考内容：${linkInput.trim()}`;
       setLinkContent(content);
 
-      // Step 1: 分析链接确定生成数量
-      const count = await analyzeLinkCount(content);
+      // Step 1: 分析链接确定生成数量和逻辑
+      const analyzed = await analyzeLinkCount(content);
+      setLinkMethodology(analyzed.summary);
+      const count = analyzed.count;
 
       // Step 2: 生成标题+角度分配
       const titlePrompt = buildLinkTitlePrompt(content, text, count);
@@ -92,14 +117,14 @@ ${content}
       const cleaned = raw.replace(/```json\s*/g, '').replace(/```\s*/g, '');
       const match = cleaned.match(/\[[\s\S]*\]/);
       if (!match) throw new Error('解析失败');
-      const items: { title: string; angleId: string }[] = JSON.parse(match[0]);
+      const items: { title: string; reason?: string }[] = JSON.parse(match[0]);
 
       // Step 3: 为每条标题生成开场白
       const grouped: Record<string, ResultItem[]> = {};
       for (const item of items) {
-        const angle = ANGLES.find((a) => a.id === item.angleId);
-        const angleLabel = angle?.label || '悬念式';
-        const assignedAngleId = angle?.id || 'suspense';
+        const angle = ANGLES.find((a) => a.id === (item as any).angleId);
+        const angleLabel = angle?.label || '链接方法';
+        const assignedAngleId = angle?.id || 'link';
         try {
           const opener = await chat(
             '你是一个短视频开场白写手，擅长写自然口语化的开头话术。只输出话术，不要前缀。',
@@ -111,6 +136,7 @@ ${content}
             title: item.title,
             opener: opener.trim(),
             angleId: assignedAngleId,
+            reason: item.reason || '',
           });
         } catch {
           if (!grouped[assignedAngleId]) grouped[assignedAngleId] = [];
@@ -119,6 +145,7 @@ ${content}
             title: item.title,
             opener: '[生成失败]',
             angleId: assignedAngleId,
+            reason: item.reason || '',
           });
         }
       }
@@ -130,7 +157,7 @@ ${content}
     }
   }
 
-  async function handleLinkRefresh(angleId: string, itemId: string) {
+  async function handleLinkRefresh(angleId: string, itemId: string, _hint?: string) {
     if (!linkContent) return;
     const angle = ANGLES.find((a) => a.id === angleId);
     if (!angle) return;
@@ -152,7 +179,7 @@ ${content}
         return {
           ...prev,
           [angleId]: items.map((r) =>
-            r.id === itemId ? { id: crypto.randomUUID(), title: newTitle, opener: opener.trim(), angleId } : r
+            r.id === itemId ? { id: crypto.randomUUID(), title: newTitle, opener: opener.trim(), angleId, reason: item.reason || r.reason || '' } : r
           ),
         };
       });
@@ -161,7 +188,7 @@ ${content}
     }
   }
 
-  async function handleLinkRefreshOpener(angleId: string, itemId: string) {
+  async function handleLinkRefreshOpener(angleId: string, itemId: string, _hint?: string) {
     const angle = ANGLES.find((a) => a.id === angleId);
     if (!angle) return;
     const item = linkResults[angleId]?.find((r) => r.id === itemId);
@@ -193,13 +220,13 @@ ${content}
       const cleaned = raw.replace(/```json\s*/g, '').replace(/```\s*/g, '');
       const match = cleaned.match(/\[[\s\S]*\]/);
       if (!match) throw new Error('解析失败');
-      const items: { title: string; angleId: string }[] = JSON.parse(match[0]);
+      const items: { title: string; reason?: string }[] = JSON.parse(match[0]);
 
       const grouped: Record<string, ResultItem[]> = {};
       for (const item of items) {
-        const angle = ANGLES.find((a) => a.id === item.angleId);
-        const angleLabel = angle?.label || '悬念式';
-        const assignedAngleId = angle?.id || 'suspense';
+        const angle = ANGLES.find((a) => a.id === (item as any).angleId);
+        const angleLabel = angle?.label || '链接方法';
+        const assignedAngleId = angle?.id || 'link';
         try {
           const opener = await chat(
             '你是一个短视频开场白写手。只输出话术。',
@@ -207,12 +234,12 @@ ${content}
           );
           if (!grouped[assignedAngleId]) grouped[assignedAngleId] = [];
           grouped[assignedAngleId].push({
-            id: crypto.randomUUID(), title: item.title, opener: opener.trim(), angleId: assignedAngleId,
+            id: crypto.randomUUID(), title: item.title, opener: opener.trim(), angleId: assignedAngleId, reason: item.reason || '',
           });
         } catch {
           if (!grouped[assignedAngleId]) grouped[assignedAngleId] = [];
           grouped[assignedAngleId].push({
-            id: crypto.randomUUID(), title: item.title, opener: '[生成失败]', angleId: assignedAngleId,
+            id: crypto.randomUUID(), title: item.title, opener: '[生成失败]', angleId: assignedAngleId, reason: item.reason || '',
           });
         }
       }
@@ -251,19 +278,21 @@ ${content}
     try {
       const content = textTitleInput.trim();
       setTextTitleContent(content);
-      const count = await analyzeTextTitleCount(content);
+      const analyzed = await analyzeLinkCount(content);
+      setTextTitleMethodology(analyzed.summary);
+      const count = analyzed.count;
       const titlePrompt = buildLinkTitlePrompt(content, text, count);
       const raw = await chat('你是一个专业的短视频文案策划师。只返回JSON数组。', titlePrompt);
       const cleaned = raw.replace(/```json\s*/g, '').replace(/```\s*/g, '');
       const match = cleaned.match(/\[[\s\S]*\]/);
       if (!match) throw new Error('解析失败');
-      const items: { title: string; angleId: string }[] = JSON.parse(match[0]);
+      const items: { title: string; reason?: string }[] = JSON.parse(match[0]);
 
       const grouped: Record<string, ResultItem[]> = {};
       for (const item of items) {
-        const angle = ANGLES.find((a) => a.id === item.angleId);
-        const angleLabel = angle?.label || '悬念式';
-        const assignedAngleId = angle?.id || 'suspense';
+        const angle = ANGLES.find((a) => a.id === (item as any).angleId);
+        const angleLabel = angle?.label || '链接方法';
+        const assignedAngleId = angle?.id || 'link';
         try {
           const opener = await chat(
             '你是一个短视频开场白写手。只输出话术。',
@@ -271,12 +300,12 @@ ${content}
           );
           if (!grouped[assignedAngleId]) grouped[assignedAngleId] = [];
           grouped[assignedAngleId].push({
-            id: crypto.randomUUID(), title: item.title, opener: opener.trim(), angleId: assignedAngleId,
+            id: crypto.randomUUID(), title: item.title, opener: opener.trim(), angleId: assignedAngleId, reason: item.reason || '',
           });
         } catch {
           if (!grouped[assignedAngleId]) grouped[assignedAngleId] = [];
           grouped[assignedAngleId].push({
-            id: crypto.randomUUID(), title: item.title, opener: '[生成失败]', angleId: assignedAngleId,
+            id: crypto.randomUUID(), title: item.title, opener: '[生成失败]', angleId: assignedAngleId, reason: item.reason || '',
           });
         }
       }
@@ -306,7 +335,7 @@ ${content}
       );
       setTextTitleResults((prev) => {
         const items = prev[angleId] || [];
-        return { ...prev, [angleId]: items.map((r) => r.id === itemId ? { id: crypto.randomUUID(), title: item.title, opener: opener.trim(), angleId } : r) };
+        return { ...prev, [angleId]: items.map((r) => r.id === itemId ? { id: crypto.randomUUID(), title: item.title, opener: opener.trim(), angleId, reason: item.reason || r.reason || '' } : r) };
       });
     } catch {} finally {
       setTextTitleLoading(false);
@@ -337,7 +366,7 @@ ${content}
       );
       setTextTitleResults((prev) => {
         const items = prev[angleId] || [];
-        return { ...prev, [angleId]: items.map((r) => r.id === itemId ? { id: crypto.randomUUID(), title: newTitle, opener: opener.trim(), angleId } : r) };
+        return { ...prev, [angleId]: items.map((r) => r.id === itemId ? { id: crypto.randomUUID(), title: newTitle, opener: opener.trim(), angleId, reason: r.reason || '' } : r) };
       });
     } catch {} finally {
       setTextTitleLoading(false);
@@ -374,22 +403,22 @@ ${content}
       const cleaned = raw.replace(/```json\s*/g, '').replace(/```\s*/g, '');
       const match = cleaned.match(/\[[\s\S]*\]/);
       if (!match) throw new Error('解析失败');
-      const items: { title: string; angleId: string }[] = JSON.parse(match[0]);
+      const items: { title: string; reason?: string }[] = JSON.parse(match[0]);
       const grouped: Record<string, ResultItem[]> = {};
       for (const item of items) {
-        const angle = ANGLES.find((a) => a.id === item.angleId);
-        const angleLabel = angle?.label || '悬念式';
-        const assignedAngleId = angle?.id || 'suspense';
+        const angle = ANGLES.find((a) => a.id === (item as any).angleId);
+        const angleLabel = angle?.label || '链接方法';
+        const assignedAngleId = angle?.id || 'link';
         try {
           const opener = await chat(
             '你是一个短视频开场白写手。只输出话术。',
             buildLinkOpenerPrompt(item.title, angleLabel, textTitleContent)
           );
           if (!grouped[assignedAngleId]) grouped[assignedAngleId] = [];
-          grouped[assignedAngleId].push({ id: crypto.randomUUID(), title: item.title, opener: opener.trim(), angleId: assignedAngleId });
+          grouped[assignedAngleId].push({ id: crypto.randomUUID(), title: item.title, opener: opener.trim(), angleId: assignedAngleId, reason: item.reason || '' });
         } catch {
           if (!grouped[assignedAngleId]) grouped[assignedAngleId] = [];
-          grouped[assignedAngleId].push({ id: crypto.randomUUID(), title: item.title, opener: '[生成失败]', angleId: assignedAngleId });
+          grouped[assignedAngleId].push({ id: crypto.randomUUID(), title: item.title, opener: '[生成失败]', angleId: assignedAngleId, reason: item.reason || '' });
         }
       }
       setTextTitleResults(grouped);
@@ -538,40 +567,26 @@ ${content}
           <button className="generate-btn" onClick={handleLinkGenerate} disabled={linkLoading}>
             {linkLoading ? '⏳ 分析生成中...' : '🚀 生成'}
           </button>
-          {linkContent && (
-            <button
-              className="view-source-btn"
-              onClick={() => setShowLinkSource(!showLinkSource)}
-            >
-              {showLinkSource ? '隐藏来源' : '查看来源'}
-            </button>
-          )}
         </div>
         {linkError && <p className="error-msg">{linkError}</p>}
 
-        {showLinkSource && linkContent && (
-          <div className="source-content-box">{linkContent}</div>
-        )}
-
         {hasLinkResults && (
-          <>
-            <div className="link-topic-controls" style={{ marginTop: 8 }}>
-              <button
-                className="save-link-btn"
-                onClick={() => {
-                  const label = linkInput.trim().slice(0, 15) + '...';
-                  setCustomAngles((prev) => [
-                    ...prev,
-                    { id: crypto.randomUUID(), label, emoji: '🔗', category: 'custom', promptContent: linkContent },
-                  ]);
-                }}
-              >
-                💾 保存为自定义角度
-              </button>
+          <div className="link-topic-results">
+            <div className="link-results-list">
+              {Object.entries(linkResults).flatMap(([angleId, items]) =>
+                items.map((item) => (
+                  <ResultCard
+                    key={item.id}
+                    item={item}
+                    onRefresh={(hint) => handleLinkRefresh(angleId, item.id, hint)}
+                    onRefreshOpener={(hint) => handleLinkRefreshOpener(angleId, item.id, hint)}
+                    onSave={() => handleSaveItemAsAngle(angleId, item.id)}
+                  />
+                ))
+              )}
             </div>
-            <ResultGroup results={linkResults} onRefresh={handleLinkRefresh} onRefreshOpener={handleLinkRefreshOpener} />
             <GlobalRefresh hasResults={hasLinkResults} onRefresh={handleLinkRefreshAll} />
-          </>
+          </div>
         )}
       </div>
 
@@ -597,29 +612,9 @@ ${content}
         </div>
         {textTitleError && <p className="error-msg">{textTitleError}</p>}
 
-        {hasTextTitleResults && textTitleContent && (
+        {hasTextTitleResults && (
           <>
-            <div className="link-topic-controls" style={{ marginTop: 0 }}>
-              <button className="view-source-btn" onClick={() => setShowTextTitleSource(!showTextTitleSource)}>
-                {showTextTitleSource ? '隐藏来源' : '查看来源'}
-              </button>
-            </div>
-            {showTextTitleSource && <div className="source-content-box">{textTitleContent}</div>}
-            <div className="link-topic-controls" style={{ marginTop: 8 }}>
-              <button
-                className="save-link-btn"
-                onClick={() => {
-                  const label = textTitleInput.trim().slice(0, 15) + '...';
-                  setCustomAngles((prev) => [
-                    ...prev,
-                    { id: crypto.randomUUID(), label, emoji: '📝', category: 'custom', promptContent: textTitleContent },
-                  ]);
-                }}
-              >
-                💾 保存为自定义角度
-              </button>
-            </div>
-            <ResultGroup results={textTitleResults} onRefresh={handleTextTitleRefresh} onRefreshOpener={handleTextTitleRefreshOpener} />
+            <ResultGroup results={textTitleResults} onRefresh={handleTextTitleRefresh} onRefreshOpener={handleTextTitleRefreshOpener} onSaveItem={handleSaveItemAsAngle} />
             <GlobalRefresh hasResults={hasTextTitleResults} onRefresh={handleTextTitleRefreshAll} />
           </>
         )}
