@@ -1,0 +1,77 @@
+<h2>✍️ 文案页面 — 最后几个细节</h2>
+<p class="subtitle">确认后就可以出完整设计文档</p>
+
+<div class="options">
+  <div class="option" data-choice="a" onclick="toggleSelect(this)">
+    <div class="letter">A</div>
+    <div class="content">
+      <h3>板块一：一次只选一个身份框</h3>
+      <p>选中一个身份 → 生成一条文案。<br>切换身份 → 重新生成。<br>逻辑简单清晰，和现有模式一致。</p>
+      <p style="color:var(--text-muted);font-size:12px;">推荐 ✓</p>
+    </div>
+  </div>
+  <div class="option" data-choice="b" onclick="toggleSelect(this)">
+    <div class="letter">B</div>
+    <div class="content">
+      <h3>板块一：可以多选身份框</h3>
+      <p>同时勾选多个身份（如「李一舟」「程前」）→ 每个身份各生成一条。<br>方便对比不同博主的写法差异。</p>
+      <p style="color:var(--text-muted);font-size:12px;">更灵活但稍复杂</p>
+    </div>
+  </div>
+</div>
+
+<div style="margin-top:12px;">
+  <p style="font-size:13px;color:var(--text-secondary);">🔗 <b>板块二（链接文案）：生成几条？</b></p>
+</div>
+
+<div class="options">
+  <div class="option" data-choice="c" onclick="toggleSelect(this)">
+    <div class="letter">C</div>
+    <div class="content">
+      <h3>AI 自动分析链接，决定生成几条</h3>
+      <p>和标题页的链接标题生成一样：先分析链接内容里的方法论类型数量 → 按类型数生成对应条数。<br>每条附带生成依据。</p>
+      <p style="color:var(--text-muted);font-size:12px;">推荐 ✓ — 和现有逻辑一致</p>
+    </div>
+  </div>
+  <div class="option" data-choice="d" onclick="toggleSelect(this)">
+    <div class="letter">D</div>
+    <div class="content">
+      <h3>固定生成 1 条</h3>
+      <p>不管链接内容多少，只输出一条完整文案+依据。</p>
+    </div>
+  </div>
+</div>
+
+<div style="margin-top:12px;">
+  <p style="font-size:13px;color:var(--text-secondary);">📋 <b>板块二/三：生成的文案数量要不要上限/滑块？</b></p>
+</div>
+
+<div class="options">
+  <div class="option" data-choice="e" onclick="toggleSelect(this)">
+    <div class="letter">E</div>
+    <div class="content">
+      <h3>AI 自动决定数量（上限50条）</h3>
+      <p>和标题页逻辑完全一致。分析链接 → 识别方法数 → 生成对应条数。</p>
+      <p style="color:var(--text-muted);font-size:12px;">推荐 ✓</p>
+    </div>
+  </div>
+  <div class="option" data-choice="f" onclick="toggleSelect(this)">
+    <div class="letter">F</div>
+    <div class="content">
+      <h3>给一个数量滑块让用户控制</h3>
+      <p>滑块 1-50，用户手动选择生成条数。</p>
+    </div>
+  </div>
+</div>
+
+<div style="margin-top:12px;padding:12px;border:1px solid rgba(255,255,255,0.06);border-radius:8px;font-size:12px;line-height:1.8;color:var(--text-muted);">
+  <b style="color:var(--text-secondary);">📝 已确认的设计（无需重复回答）：</b>
+  <ul style="margin-top:4px;">
+    <li>✅ 三个板块共享顶部「选题和想法」输入</li>
+    <li>✅ 板块一：身份框，生成 <b>1条</b> 文案，字数跟输入要求（默认500字）</li>
+    <li>✅ 板块二：链接生成，需要<b>生成依据</b>，板块一/三不需要</li>
+    <li>✅ 每条文案有 📋复制 / 🔄刷新 / 💡自定义刷新 按钮</li>
+    <li>✅ 身份框支持添加（贴链接→AI分析→命名）、重命名、删除</li>
+    <li>✅ 身份框持久化到 localStorage</li>
+  </ul>
+</div>
