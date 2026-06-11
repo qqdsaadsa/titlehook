@@ -1,0 +1,117 @@
+<h2>✍️ 文案页面 — 细化设计 v2</h2>
+<p class="subtitle">共享顶部输入 + 身份框管理 + 结果操作按钮</p>
+
+<!-- 整体结构 -->
+<div class="mockup" style="margin-bottom:16px;">
+  <div class="mockup-header">页面结构（三个板块共享顶部输入）</div>
+  <div class="mockup-body" style="padding:14px;display:flex;flex-direction:column;gap:10px;">
+
+    <!-- 共享顶部：选题和想法 + 行业 -->
+    <div style="border:1px solid rgba(85,136,247,0.35);border-radius:10px;padding:12px;background:rgba(85,136,247,0.06);">
+      <div style="font-size:12px;color:var(--accent);margin-bottom:6px;">📌 共享输入 — 三个板块共用</div>
+      <div style="display:flex;gap:8px;">
+        <div class="placeholder" style="flex:1;margin:0;">💡 选题和想法（如：AI如何改变传统行业）</div>
+      </div>
+    </div>
+
+    <!-- 板块1 -->
+    <div style="border:1px solid rgba(85,136,247,0.2);border-radius:10px;padding:12px;background:rgba(85,136,247,0.03);">
+      <span style="font-size:14px;font-weight:600;color:#5588f7;">🎭 身份框文案生成</span>
+      <span style="font-size:11px;color:var(--text-muted);margin-left:8px;">选一个身份框 → 用该博主风格写文案</span>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;">
+        <div style="padding:5px 12px;border:1px solid rgba(255,255,255,0.08);border-radius:16px;font-size:12px;">🔥 商业小纸条</div>
+        <div style="padding:5px 12px;border:1px solid rgba(255,255,255,0.08);border-radius:16px;font-size:12px;">💡 程前朋友圈</div>
+        <div style="padding:5px 12px;border:1px solid var(--accent);border-radius:16px;font-size:12px;background:rgba(85,136,247,0.15);">🎯 李一舟</div>
+        <div style="padding:5px 12px;border:1px dashed rgba(255,255,255,0.06);border-radius:16px;font-size:12px;color:var(--text-muted);">+ 添加</div>
+      </div>
+      <div style="border:1px solid rgba(255,255,255,0.06);border-radius:8px;padding:10px;min-height:70px;background:rgba(0,0,0,0.2);font-size:12px;color:var(--text-secondary);line-height:1.6;">
+        <span style="color:var(--accent);font-size:10px;">🤖 李一舟风格 · 生成结果：</span><br>
+        未来3年，AI不会淘汰人...<br>
+        <span style="color:rgba(255,255,255,0.15);font-size:9px;font-style:italic;">基于「李一舟」风格：知识付费口吻 + 实用工具推荐 + 适度焦虑</span>
+      </div>
+      <div style="display:flex;gap:4px;margin-top:6px;">
+        <div style="padding:3px 8px;border:1px solid rgba(255,255,255,0.06);border-radius:4px;font-size:11px;color:var(--text-muted);">📋 复制</div>
+        <div style="padding:3px 8px;border:1px solid rgba(255,255,255,0.06);border-radius:4px;font-size:11px;color:var(--text-muted);">🔄 刷新</div>
+        <div style="padding:3px 8px;border:1px solid rgba(255,255,255,0.06);border-radius:4px;font-size:11px;color:var(--text-muted);">💡 自定义</div>
+      </div>
+    </div>
+
+    <!-- 板块2 -->
+    <div style="border:1px solid rgba(240,160,80,0.2);border-radius:10px;padding:12px;background:rgba(240,160,80,0.03);">
+      <span style="font-size:14px;font-weight:600;color:#f0a050;">🔗 链接文案生成</span>
+      <span style="font-size:11px;color:var(--text-muted);margin-left:8px;">粘贴链接 → AI分析 → 围绕选题写文案</span>
+      <div style="display:flex;gap:6px;margin:8px 0;">
+        <div class="placeholder" style="flex:1;margin:0;font-size:12px;">🔗 粘贴抖音/文章链接...</div>
+      </div>
+      <div style="border:1px solid rgba(255,255,255,0.06);border-radius:8px;padding:10px;min-height:50px;background:rgba(0,0,0,0.2);font-size:12px;color:var(--text-muted);">等待生成...</div>
+    </div>
+
+    <!-- 板块3 -->
+    <div style="border:1px solid rgba(139,92,246,0.2);border-radius:10px;padding:12px;background:rgba(139,92,246,0.03);">
+      <span style="font-size:14px;font-weight:600;color:#8b5cf6;">✏️ 自定义要求文案</span>
+      <span style="font-size:11px;color:var(--text-muted);margin-left:8px;">自由描述 → 围绕选题写文案</span>
+      <div style="margin:8px 0;">
+        <div class="placeholder" style="margin:0;font-size:12px;min-height:50px;">💡 自定义要求（风格/字数/结构/口吻...）</div>
+      </div>
+      <div style="border:1px solid rgba(255,255,255,0.06);border-radius:8px;padding:10px;min-height:50px;background:rgba(0,0,0,0.2);font-size:12px;color:var(--text-muted);">等待生成...</div>
+    </div>
+  </div>
+</div>
+
+<!-- 身份框管理流程 -->
+<h2>🎭 身份框管理 — 核心流程</h2>
+<p class="subtitle">这是文案页面最关键的新功能，需要确认流程</p>
+
+<div class="split">
+  <div class="mockup">
+    <div class="mockup-header">添加身份框的流程</div>
+    <div class="mockup-body" style="padding:12px;display:flex;flex-direction:column;gap:8px;font-size:12px;">
+      <div style="display:flex;align-items:center;gap:6px;">
+        <span style="background:var(--accent);color:#fff;border-radius:50%;width:18px;height:18px;display:flex;align-items:center;justify-content:center;font-size:10px;flex-shrink:0;">1</span>
+        <span>用户点击 <b>+ 添加</b></span>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;">
+        <span style="background:var(--accent);color:#fff;border-radius:50%;width:18px;height:18px;display:flex;align-items:center;justify-content:center;font-size:10px;flex-shrink:0;">2</span>
+        <span>粘贴<b>抖音博主视频链接</b>（或文案内容）</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;">
+        <span style="background:var(--accent);color:#fff;border-radius:50%;width:18px;height:18px;display:flex;align-items:center;justify-content:center;font-size:10px;flex-shrink:0;">3</span>
+        <span>AI <b>分析博主人设</b>：口吻、结构、常用技巧、目标受众</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;">
+        <span style="background:var(--accent);color:#fff;border-radius:50%;width:18px;height:18px;display:flex;align-items:center;justify-content:center;font-size:10px;flex-shrink:0;">4</span>
+        <span>保存为<b>身份框</b>（可命名，如「李一舟·知识付费风」）</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;">
+        <span style="background:var(--accent);color:#fff;border-radius:50%;width:18px;height:18px;display:flex;align-items:center;justify-content:center;font-size:10px;flex-shrink:0;">5</span>
+        <span>生成文案时选此身份框 → 用该风格输出</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="mockup">
+    <div class="mockup-header">身份框的数据结构（参考自定义角度）</div>
+    <div class="mockup-body" style="padding:12px;font-size:12px;line-height:1.8;color:var(--text-secondary);">
+      <div><b>id</b>: "persona_001"</div>
+      <div><b>label</b>: "李一舟·知识付费"</div>
+      <div><b>emoji</b>: "🎯"</div>
+      <div><b>sourceLink</b>: "抖音链接或原始内容"</div>
+      <div><b>styleProfile</b>: {</div>
+      <div style="padding-left:16px;">tone: "理性+制造焦虑",</div>
+      <div style="padding-left:16px;">structure: "问题→分析→方案→CTA",</div>
+      <div style="padding-left:16px;">techniques: ["数据引用","对比","亲身案例"],</div>
+      <div style="padding-left:16px;">targetAudience: "职场人士/创业者"</div>
+      <div>}</div>
+      <div style="margin-top:4px;font-size:10px;color:var(--text-muted);">类似 CustomAngle，持久化到 localStorage</div>
+    </div>
+  </div>
+</div>
+
+<div style="margin-top:12px;padding:12px;border:1px solid rgba(255,255,255,0.06);border-radius:8px;">
+  <p style="font-size:13px;color:var(--text-secondary);">❓ <b>确认：</b></p>
+  <ul style="font-size:12px;color:var(--text-muted);line-height:1.8;">
+    <li>板块一的身份框选中一个后，是只生成<b>一条</b>文案，还是像标题页一样选角度后生成<b>多条</b>？</li>
+    <li>文案结果的长度/格式？是完整的短视频口播脚本（200-800字），还是短文案？</li>
+    <li>身份框生成文案后，要不要也显示「生成依据/用了什么风格手法」？</li>
+  </ul>
+</div>
